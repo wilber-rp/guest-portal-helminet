@@ -318,7 +318,7 @@ return [
             ],
         ],
     ],
-    'languages' => ['de' => 'Deutsch', 'it' => 'Italiano', 'fr' => 'Français', 'en' => 'English'],
+    'languages' => ['pt' => 'Português (Brasil)', 'de' => 'Deutsch', 'it' => 'Italiano', 'fr' => 'Français', 'en' => 'English'],
     'auth' => [
         'title' => 'Connexion',
         'email' => 'E-mail',

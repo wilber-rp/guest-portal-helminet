@@ -30,7 +30,7 @@ return [
     'instance_name' => env('PORTAL_INSTANCE_NAME', 'Portal'),
 
     // Supported UI languages; the first one matching the browser wins.
-    'locales' => ['de', 'it', 'fr', 'en'],
+    'locales' => ['de', 'it', 'fr', 'en', 'pt'],
 
     // RADIUS (CONCEPT.md §5).
     'radius' => [

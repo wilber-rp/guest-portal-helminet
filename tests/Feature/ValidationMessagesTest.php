@@ -25,14 +25,14 @@ class ValidationMessagesTest extends TestCase
     private const FORBIDDEN = ['first_name', 'last_name', 'first name', 'last name', 'terms', 'phone',
         'The ', ' field', 'must', 'required', 'accepted', 'Please'];
 
-    public function test_empty_guest_forms_show_translated_messages_in_de_it_fr(): void
+    public function test_empty_guest_forms_show_translated_messages_in_supported_languages(): void
     {
         $this->withoutMiddleware(ThrottleRequests::class);
         // SMS and approval login are available only with an SMS provider and a notification channel.
         Channel::create(['kind' => 'sms', 'driver' => 'clickatell', 'name' => 'SMS', 'enabled' => true, 'config' => ['api_key' => 'test-api-key']]);
         Channel::create(['kind' => 'notification', 'driver' => 'gotify', 'name' => 'Gotify', 'enabled' => true,
             'config' => ['url' => 'https://gotify.example.com', 'app_token' => 'app-token']]);
-        foreach (['de', 'it', 'fr'] as $locale) {
+        foreach (['de', 'it', 'fr', 'pt'] as $locale) {
             foreach (self::FORMS as $uri => $fields) {
                 $response = $this->onZone('guest')->withSession(['locale' => $locale])->post($uri, []);
                 $response->assertSessionHasErrors($fields);
