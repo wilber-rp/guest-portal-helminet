@@ -17,6 +17,13 @@ class PortugueseLocaleTest extends TestCase
             ->assertOk()->assertSee('lang="en"', false);
     }
 
+    public function test_language_switcher_shows_english_first_and_portuguese_last(): void
+    {
+        $this->onZone('admin')->withHeader('Accept-Language', 'pt-BR')->get('/admin/login')
+            ->assertOk()->assertSee('lang="pt"', false)
+            ->assertSeeInOrder(['admin/lang/en', 'admin/lang/de', 'admin/lang/it', 'admin/lang/fr', 'admin/lang/pt']);
+    }
+
     public function test_portuguese_translations_preserve_all_keys_and_placeholders(): void
     {
         $english = require lang_path('en/portal.php');
