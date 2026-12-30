@@ -5,6 +5,7 @@
 !.env.example
 vendor
 node_modules
+data
 public/build
 public/hot
 storage/logs/*
