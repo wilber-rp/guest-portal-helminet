@@ -22,10 +22,10 @@ class TermsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const LOCALES = ['de', 'it', 'fr', 'en'];
+    private const LOCALES = ['pt', 'de', 'it', 'fr', 'en'];
 
     /** First line of each default text (paragraph heading), unique per language. */
-    private const HEADINGS = ['de' => '1. Geltungsbereich', 'it' => '1. Ambito di applicazione',
+    private const HEADINGS = ['pt' => '1. Abrangência', 'de' => '1. Geltungsbereich', 'it' => '1. Ambito di applicazione',
         'fr' => '1. Champ d\'application', 'en' => '1. Scope'];
 
     private function site(): Site
@@ -121,24 +121,24 @@ class TermsTest extends TestCase
         $this->assertSame(1, TermsVersion::count());
 
         $this->onZone('admin')->actingAs($admin)->withHeader('Accept-Language', 'en')->post('/admin/terms/defaults')
-            ->assertRedirect()->assertSessionHas('status', __('portal.terms.defaults_published', ['locales' => 'de, it, en'], 'en'));
+            ->assertRedirect()->assertSessionHas('status', __('portal.terms.defaults_published', ['locales' => 'de, it, en, pt'], 'en'));
 
-        $this->assertSame(4, TermsVersion::count());
+        $this->assertSame(5, TermsVersion::count());
         $this->assertSame('Soyez gentils.', TermsVersion::latestFor('fr')->body);
         $this->assertTrue(TermsVersion::latestFor('fr')->is($custom));
-        foreach (['de', 'it', 'en'] as $locale) {
+        foreach (['pt', 'de', 'it', 'en'] as $locale) {
             $terms = TermsVersion::latestFor($locale);
             $this->assertSame(1, $terms->number);
             $this->assertSame(TermsVersion::defaultText($locale), $terms->body);
         }
         $audits = AuditLog::query()->where('action', 'terms.published')->get();
-        $this->assertCount(3, $audits);
-        $this->assertEqualsCanonicalizing(['de', 'it', 'en'], $audits->pluck('data.locale')->all());
+        $this->assertCount(4, $audits);
+        $this->assertEqualsCanonicalizing(['pt', 'de', 'it', 'en'], $audits->pluck('data.locale')->all());
         $this->assertTrue($audits->every(fn (AuditLog $a) => $a->data['default'] === true && $a->data['number'] === 1 && $a->user_id === $admin->id));
 
         $this->onZone('admin')->actingAs($admin)->withHeader('Accept-Language', 'en')->post('/admin/terms/defaults')
             ->assertSessionHas('status', __('portal.terms.defaults_none', [], 'en'));
-        $this->assertSame(4, TermsVersion::count());
+        $this->assertSame(5, TermsVersion::count());
         $this->onZone('admin')->actingAs($admin)->withHeader('Accept-Language', 'en')->get('/admin/terms')->assertOk()
             ->assertDontSee(__('portal.terms.publish_defaults', [], 'en'))->assertDontSee(__('portal.terms.default_hint', [], 'en'));
     }
@@ -149,16 +149,16 @@ class TermsTest extends TestCase
         $this->onZone('admin')->actingAs($admin)->post('/admin/sites', ['name' => 'Site A', 'slug' => 'site-a', 'driver' => 'mikrotik_ros7'])
             ->assertRedirect();
 
-        $this->assertSame(4, TermsVersion::count());
+        $this->assertSame(5, TermsVersion::count());
         foreach (self::LOCALES as $locale) {
             $this->assertSame(TermsVersion::defaultText($locale), TermsVersion::latestFor($locale)->body);
             $this->assertSame(1, TermsVersion::latestFor($locale)->number);
         }
-        $this->assertSame(4, AuditLog::query()->where('action', 'terms.published')->count());
+        $this->assertSame(5, AuditLog::query()->where('action', 'terms.published')->count());
 
         // Further sites publish nothing.
         $this->onZone('admin')->actingAs($admin)->post('/admin/sites', ['name' => 'Site B', 'slug' => 'site-b', 'driver' => 'mikrotik_ros7']);
-        $this->assertSame(4, TermsVersion::count());
+        $this->assertSame(5, TermsVersion::count());
     }
 
     public function test_sites_of_an_existing_or_joined_portal_publish_nothing(): void
